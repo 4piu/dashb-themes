@@ -1,0 +1,45 @@
+name: Release themes
+
+# Publishes every theme whose version is not in registry.json yet.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run release
+
+      # Files first, registry last, so it never lists a missing download. If a step
+      # fails, running the workflow again picks up where it stopped.
+      - name: Publish releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while read -r id version; do
+            tag="$id-v$version"
+            if gh release view "$tag" > /dev/null 2>&1; then
+              gh release upload "$tag" "out/$id.zip" --clobber
+            else
+              gh release create "$tag" "out/$id.zip" --title "$id $version" --notes "" --target "$GITHUB_SHA"
+            fi
+          done < out/released.txt
+
+      - name: Update registry
+        run: |
+          if [ -s out/released.txt ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add registry.json
+            git commit -m "Release $(paste -sd ',' out/released.txt | sed 's/,/, /g')"
+            git push
+          fi

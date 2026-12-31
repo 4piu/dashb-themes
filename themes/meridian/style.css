@@ -1,0 +1,310 @@
+/* Series colours are repeated in palette.ts for the canvas charts. */
+:root {
+  color-scheme: dark;
+  --page: #0e1116;
+  --panel: #171b21;
+  --track: #272d36;
+  --text: #eef1f5;
+  --muted: #929ba8;
+  --load: #00a888;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+  background: var(--page);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+:root[data-scheme="light"] {
+  color-scheme: light;
+  --page: #eceff3;
+  --panel: #ffffff;
+  --track: #e3e7ec;
+  --text: #171b21;
+  --muted: #5d6773;
+  --load: #00b894;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+.screen {
+  --gap: 0.6em;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template: "cpu cores cores" minmax(0, 1fr) "gpu memory io" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap);
+  padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
+    max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+  background: var(--page);
+  font-size: clamp(10px, min(2.2vh, 1.25vw), 30px);
+  line-height: 1.2;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.7em 0.9em;
+  border-radius: 0.5em;
+  background: var(--panel);
+}
+
+.panel-cpu { grid-area: cpu; }
+.panel-cores { grid-area: cores; }
+.panel-gpu { grid-area: gpu; }
+.panel-memory { grid-area: memory; }
+
+.io {
+  grid-area: io;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+.io .panel {
+  position: relative;
+}
+
+h2 {
+  margin: 0 0 0.3em;
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.summary {
+  display: flex;
+  flex: 1.25 1 0;
+  align-items: center;
+  gap: 0.8em;
+  min-height: 0;
+}
+
+.gauge {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+}
+
+.gauge path {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.gauge-track { stroke: var(--track); }
+
+.gauge-value {
+  stroke: var(--load);
+  transition: stroke-dasharray 0.4s ease-out, stroke 0.4s;
+}
+
+.gauge .gauge-warning { stroke: var(--warning); }
+.gauge .gauge-critical { stroke: var(--critical); }
+
+.gauge-number {
+  fill: var(--text);
+  font-size: 27px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge-percent {
+  fill: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.gauge-label {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.stats {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 0.45em;
+  min-width: 5.2em;
+  margin: 0;
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 0.8em;
+}
+
+.stats dd { margin: 0; }
+
+.value {
+  font-size: 1.25em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.value small {
+  margin-left: 0.2em;
+  color: var(--muted);
+  font-size: 0.65em;
+  font-weight: 400;
+}
+
+.panel-memory .summary { flex: 1 1 0; }
+
+.panel-memory .stats {
+  flex: 1 1 0;
+}
+
+/* The chart is taken out of flow so its canvas can't hold the panel open. */
+.chart {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: 0.3em;
+}
+
+.chart-host,
+.cores-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.rates {
+  position: absolute;
+  top: 0.55em;
+  right: 0.9em;
+  display: flex;
+  gap: 1em;
+}
+
+.rate {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.rate i {
+  align-self: center;
+  width: 0.65em;
+  height: 0.65em;
+  border-radius: 0.15em;
+}
+
+.rate .value {
+  min-width: 4.1em;
+  color: var(--text);
+  text-align: right;
+}
+
+.connection {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: min(26em, calc(100% - 2em));
+  padding: 0.7em 1.2em;
+  border-radius: 0.5em;
+  background: var(--text);
+  color: var(--page);
+  font-size: 1.2em;
+  transform: translate(-50%, -50%);
+}
+
+.connection p {
+  margin: 0.3em 0 0;
+}
+
+.menu {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  width: min(300px, calc(100% - 32px));
+  padding: 12px;
+  border: 1px solid var(--track);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 40%);
+  transform: translate(-50%, -50%);
+}
+
+.menu-button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--track);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-button:focus-visible {
+  outline: 2px solid var(--load);
+}
+
+@media (orientation: portrait) {
+  .screen {
+    grid-template: "cpu gpu" minmax(0, 1fr) "cores cores" minmax(0, 1fr) "memory io" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    font-size: clamp(10px, min(1.35vh, 2.5vw), 30px);
+  }
+
+  .panel-cpu .summary,
+  .panel-gpu .summary {
+    flex-wrap: wrap;
+    align-content: center;
+    flex-grow: 1.8;
+    gap: 0.4em;
+  }
+
+  .panel-cpu .gauge,
+  .panel-gpu .gauge {
+    height: 65%;
+  }
+
+  .panel-cpu .stats,
+  .panel-gpu .stats {
+    flex: 1 0 100%;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .rates {
+    position: static;
+    justify-content: space-between;
+    gap: 0.3em;
+  }
+
+  .rate .value { min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gauge-value { transition: none; }
+}
