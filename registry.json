@@ -1,5 +1,36 @@
 {
   "formatVersion": 1,
   "name": "Dashb stock themes",
-  "themes": []
+  "themes": [
+    {
+      "id": "meridian",
+      "name": "Meridian",
+      "description": "Smooth gauges and history charts, in dark or light",
+      "author": "4piu",
+      "preview": "themes/meridian/public/preview.webp",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "apiVersion": 1,
+          "url": "https://github.com/4piu/dashb-themes/releases/download/meridian-v0.1.0/meridian.zip",
+          "sha256": "2b232bfccfc38c47b456c7b637c38b62b5c3d047d14a5fab4ccc0bc44d904bee"
+        }
+      ]
+    },
+    {
+      "id": "segments",
+      "name": "Segmented LED",
+      "description": "Dark segmented LED/LCD dashboard for compact system monitoring",
+      "author": "4piu",
+      "preview": "themes/segments/public/preview.webp",
+      "versions": [
+        {
+          "version": "0.2.0",
+          "apiVersion": 1,
+          "url": "https://github.com/4piu/dashb-themes/releases/download/segments-v0.2.0/segments.zip",
+          "sha256": "e5b7b3de3c0c1826b6077dfb1281fb87874944a55ede555ca9bbdb4dc5abb779"
+        }
+      ]
+    }
+  ]
 }
