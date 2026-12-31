@@ -14,7 +14,7 @@ To make your own theme you don't need this repository: see the
 
 ```sh
 bun install
-bunx dashb-theme-sdk     # made-up metrics, on port 8090
+bunx dashb-theme-sdk dev # made-up metrics, on port 8090
 bun run dev              # in another terminal
 ```
 
