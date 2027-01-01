@@ -41,7 +41,8 @@ makes that relative.
 
 ## Release
 
-1. Raise `version` in the theme's `theme.json` and push to `main`.
+1. Raise `version` in the theme's `theme.json`, describe it in the theme's `CHANGELOG.md`, and
+   push to `main`. The description becomes the release page, so write it for users.
 2. Run the **Release themes** workflow. It publishes each new version and adds it to
    `registry.json`.
 3. To give new Dashb installs this version, update `web-app/stock-themes.json` there.

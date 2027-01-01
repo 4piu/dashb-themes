@@ -3,7 +3,7 @@
 // With --release, only does themes whose version is not in registry.json yet, and adds
 // those. The release workflow uploads exactly these zips. Published versions are never
 // changed: Dashb and its users rely on their checksums.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { packTheme } from 'dashb-theme-sdk/pack'
 import { ids, root } from './themes.ts'
@@ -27,6 +27,18 @@ rmSync(out, { recursive: true, force: true })
 mkdirSync(out)
 const released: string[] = []
 
+/** A version's section of the theme's changelog, for its release page. */
+function releaseNotes(id: string, version: string): string {
+  const file = resolve(root, 'themes', id, 'CHANGELOG.md')
+  const sections = existsSync(file) ? readFileSync(file, 'utf8').split(/^## /m) : []
+  const section = sections.find((text) => text.split(/\r?\n/, 1)[0] === version)
+  const notes = section?.slice(version.length).trim()
+  if (!notes) {
+    throw new Error(`themes/${id}/CHANGELOG.md has no section for ${version}`)
+  }
+  return notes + '\n'
+}
+
 for (const id of ids) {
   const { manifest, zip, sha256, warnings } = packTheme(resolve(root, 'dist', id))
   if (manifest.id !== id) {
@@ -48,6 +60,8 @@ for (const id of ids) {
   if (!release) {
     continue
   }
+
+  writeFileSync(resolve(out, `${id}.md`), releaseNotes(id, version))
 
   // The descriptions are shown before installing, so they follow the newest version.
   const updated: Entry = {

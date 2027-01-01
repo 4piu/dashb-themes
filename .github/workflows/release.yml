@@ -30,7 +30,7 @@ jobs:
             if gh release view "$tag" > /dev/null 2>&1; then
               gh release upload "$tag" "out/$id.zip" --clobber
             else
-              gh release create "$tag" "out/$id.zip" --title "$id $version" --notes "" --target "$GITHUB_SHA"
+              gh release create "$tag" "out/$id.zip" --title "$id $version" --notes-file "out/$id.md" --target "$GITHUB_SHA"
             fi
           done < out/released.txt
 
