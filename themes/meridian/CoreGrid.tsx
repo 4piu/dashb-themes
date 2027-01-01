@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { FONT_FAMILY, type Palette } from './palette';
 
 const CELL_ASPECT = 2.4;
+/** How much worse an empty slot is than a badly shaped cell. */
+const EMPTY_PENALTY = 3;
 const MIN_CHART_HEIGHT = 12;
 
 /** Column count whose cells come closest to CELL_ASPECT, avoiding empty slots. */
@@ -12,7 +14,7 @@ function columnCount(count: number, width: number, height: number): number {
     const rows = Math.ceil(count / columns);
     const aspect = width / columns / (height / rows);
     const empty = (columns * rows - count) / count;
-    const score = Math.abs(Math.log(aspect / CELL_ASPECT)) + empty;
+    const score = Math.abs(Math.log(aspect / CELL_ASPECT)) + empty * EMPTY_PENALTY;
     if (score < bestScore) {
       best = columns;
       bestScore = score;
@@ -83,24 +85,33 @@ function draw(canvas: HTMLCanvasElement, cores: number[][], limit: number, palet
   const cellWidth = (width - gapX * (columns - 1)) / columns;
   const cellHeight = (height - gapY * (rows - 1)) / rows;
   const baseSize = parseFloat(getComputedStyle(canvas).fontSize);
-  const fontSize = Math.max(8, Math.min(baseSize * 0.85, cellHeight * 0.6, cellWidth * 0.2));
+  let fontSize = Math.max(8, Math.min(baseSize, cellHeight * 0.6, cellWidth * 0.28));
+  // Give up a little text size if that makes room for the chart.
+  const sizeWithChart = (cellHeight - 1 - MIN_CHART_HEIGHT) / 1.1;
+  if (sizeWithChart >= fontSize * 0.75) {
+    fontSize = Math.min(fontSize, sizeWithChart);
+  }
+  const smallSize = Math.max(8, Math.min(fontSize * 0.7, Math.max(11, fontSize * 0.5)));
 
   cores.forEach((history, index) => {
     const x = (index % columns) * (cellWidth + gapX);
     const y = Math.floor(index / columns) * (cellHeight + gapY);
-    ctx.textBaseline = 'top';
-    ctx.textAlign = 'left';
-    ctx.font = `${fontSize}px ${FONT_FAMILY}`;
+    const baseline = y + fontSize * 0.85;
+    ctx.font = `${smallSize}px ${FONT_FAMILY}`;
     ctx.fillStyle = palette.muted;
-    ctx.fillText(String(index), x, y);
+    ctx.textAlign = 'left';
+    ctx.fillText(String(index), x, baseline);
     ctx.textAlign = 'right';
+    ctx.fillText('%', x + cellWidth, baseline);
+    const percentWidth = ctx.measureText('%').width;
     ctx.font = `600 ${fontSize}px ${FONT_FAMILY}`;
     ctx.fillStyle = palette.text;
-    ctx.fillText(`${Math.round(history[history.length - 1] ?? 0)}%`, x + cellWidth, y);
+    const value = String(Math.round(history[history.length - 1] ?? 0));
+    ctx.fillText(value, x + cellWidth - percentWidth - 1, baseline);
 
-    const chartTop = y + fontSize * 1.25;
+    const chartTop = y + fontSize * 1.1;
     const chartHeight = y + cellHeight - chartTop - 1;
-    if (chartHeight >= MIN_CHART_HEIGHT) {
+    if (chartHeight >= MIN_CHART_HEIGHT - 0.5) {
       drawSparkline(ctx, history, limit, x, chartTop, cellWidth, chartHeight, palette);
     }
   });

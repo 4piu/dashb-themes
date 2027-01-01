@@ -73,12 +73,28 @@ function loadScheme(): Scheme {
   }
 }
 
+const isMissing = (value: FormattedValue) => value.digits.startsWith('-');
+
+/** At most four characters, so that large digits fit: 307.7 becomes 308. */
+function shortDigits({ digits }: FormattedValue): string {
+  return digits.includes('.') && digits.length > 4 ? String(Math.round(Number(digits))) : digits;
+}
+
 function Value({ value }: { value: FormattedValue }) {
-  const missing = value.digits.startsWith('-');
   return (
     <span className="value">
-      {missing ? '--' : value.digits}
-      {!missing && value.unit ? <small>{value.unit}</small> : null}
+      {isMissing(value) ? '--' : shortDigits(value)}
+      {!isMissing(value) && value.unit ? <small>{value.unit}</small> : null}
+    </span>
+  );
+}
+
+/** A label. Phones show the unit here instead of after the value. */
+function Tag({ label, value }: { label: string; value: FormattedValue }) {
+  return (
+    <span className="tag">
+      {label}
+      {!isMissing(value) && value.unit ? <small>{value.unit}</small> : null}
     </span>
   );
 }
@@ -88,7 +104,9 @@ function Stats({ items }: { items: [label: string, value: FormattedValue][] }) {
     <dl className="stats">
       {items.map(([label, value]) => (
         <div key={label}>
-          <dt>{label}</dt>
+          <dt>
+            <Tag label={label} value={value} />
+          </dt>
           <dd>
             <Value value={value} />
           </dd>
@@ -124,7 +142,7 @@ function RatePanel({ name, title, incoming, outgoing, history, series, palette }
         {[incoming, outgoing].map(([label, value], index) => (
           <span key={label} className="rate">
             <i style={{ background: series[index].color }} />
-            {label}
+            <Tag label={label} value={rateValue(value)} />
             <Value value={rateValue(value)} />
           </span>
         ))}

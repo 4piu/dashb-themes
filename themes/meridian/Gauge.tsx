@@ -33,6 +33,9 @@ export function Gauge({ label, percent }: { label: string; percent: number | nul
       </text>
       <text className="gauge-label" x="50" y="84" textAnchor="middle">
         {label}
+        <tspan className="gauge-label-percent" dx="3">
+          %
+        </tspan>
       </text>
     </svg>
   );

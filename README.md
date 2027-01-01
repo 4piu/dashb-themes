@@ -44,7 +44,7 @@ makes that relative.
 1. Raise `version` in the theme's `theme.json` and push to `main`.
 2. Run the **Release themes** workflow. It publishes each new version and adds it to
    `registry.json`.
-3. To ship it with Dashb, update `web-app/stock-themes.json` there.
+3. To give new Dashb installs this version, update `web-app/stock-themes.json` there.
 
 Never change or delete a published version. Fixes get a new number.
 

@@ -136,6 +136,8 @@ h2 {
   font-size: 11px;
 }
 
+.gauge-label-percent { display: none; }
+
 .stats {
   display: flex;
   flex: 0 0 auto;
@@ -151,6 +153,12 @@ h2 {
 }
 
 .stats dd { margin: 0; }
+
+.tag small {
+  display: none;
+  margin-left: 0.3em;
+  font-size: 1em;
+}
 
 .value {
   font-size: 1.25em;
@@ -189,6 +197,8 @@ h2 {
   height: 100%;
   overflow: hidden;
 }
+
+.cores-canvas { font-size: 0.95em; }
 
 .rates {
   position: absolute;
@@ -303,6 +313,128 @@ h2 {
   }
 
   .rate .value { min-width: 0; }
+}
+
+/* Phones: large values, with labels and units only as big as they need to be. */
+@media (max-width: 500px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
+  .screen { --gap: 5px; }
+
+  .panel { padding: 6px 8px; }
+
+  h2 {
+    margin: 0;
+    font-size: max(10px, 1em);
+  }
+
+  .stats dt,
+  .rate {
+    font-size: max(9px, 0.9em);
+  }
+
+  .value { line-height: 1.05; }
+
+  /* Units are next to the labels, so that the digits get the room. */
+  .tag small { display: inline; }
+  .value small { display: none; }
+
+  .gauge-number { font-size: 39px; }
+  .gauge-percent { display: none; }
+  .gauge-label { font-size: 12px; }
+  .gauge-label-percent { display: inline; }
+
+  .cores-canvas { font-size: 2em; }
+}
+
+@media (max-width: 500px) and (orientation: portrait) {
+  .screen { font-size: clamp(8px, min(1.4vh, 2.8vw), 14px); }
+
+  .value { font-size: 2.5em; }
+
+  .stats { min-width: 0; }
+
+  .panel-memory .value { font-size: 3em; }
+
+  .panel-memory .summary { gap: 1em; }
+
+  .rate {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 0.35em;
+  }
+
+  .rate .value {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .screen { font-size: clamp(8px, min(2.7vh, 1.3vw), 14px); }
+
+  .panel-cpu .summary,
+  .panel-gpu .summary {
+    flex-grow: 2;
+    gap: 0.5em;
+  }
+
+  .value { font-size: 2.9em; }
+
+  /* The unit is below the label, and the value as tall as both. */
+  .tag {
+    display: block;
+    line-height: 1.05;
+  }
+
+  .tag small {
+    display: block;
+    margin: 0;
+  }
+
+  .stats {
+    gap: 0.2em;
+    min-width: 9em;
+  }
+
+  .stats div,
+  .rate {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6em;
+  }
+
+  .panel-memory .stats {
+    flex: 0 1 auto;
+    min-width: 11.5em;
+  }
+
+  .panel-memory .value { font-size: 3.4em; }
+
+  .panel-memory .summary { justify-content: space-around; }
+  .panel-memory .gauge { flex: 0 1 50%; }
+
+  /* Readings beside the chart instead of above it. */
+  .io .panel {
+    display: grid;
+    grid-template: "title chart" auto "rates chart" minmax(0, 1fr) / auto minmax(0, 1fr);
+    column-gap: 0.8em;
+  }
+
+  .io .chart {
+    grid-area: chart;
+    margin: 0;
+  }
+
+  .rates {
+    position: static;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1em;
+  }
+
+  .rate { gap: 0.4em; }
+  .rate .tag { margin-right: auto; }
+  .rate .value { min-width: 2.4em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

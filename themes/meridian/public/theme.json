@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "meridian",
   "name": "Meridian",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Smooth gauges and history charts, in dark or light",
   "author": "4piu",
   "homepage": "https://github.com/4piu/dashb-themes",
